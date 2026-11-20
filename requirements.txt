@@ -1,0 +1,7 @@
+pyspark==3.5.5
+graphframes==0.6
+setuptools
+pandas
+pyarrow
+matplotlib
+jupyter
