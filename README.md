@@ -11,8 +11,7 @@ des variables de graphe, puis scoring en continu.
 
 ## Installation
 ```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1(Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& c:\Users\chihe\OneDrive\Desktop\bitcoin\.venv\Scripts\Activate.ps1)
 pip install -r requirements.txt
 ```
 

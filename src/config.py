@@ -9,6 +9,7 @@ BRONZE = ROOT / "data" / "bronze"
 SILVER = ROOT / "data" / "silver"
 GOLD = ROOT / "data" / "gold"
 MODELS = ROOT / "models"
+REPORTS = ROOT / "reports"
 CHECKPOINT_DIR = ROOT / "checkpoints"
 EXPERIMENTS_LOG = ROOT / "experiments" / "experiments_log.csv"
 
@@ -25,4 +26,5 @@ TEST_STEPS = (35, 49)
 SPARK_APP_NAME = "AML-Chain"
 SPARK_DRIVER_MEMORY = "4g"
 SHUFFLE_PARTITIONS = 8   # petit jeu de données : inutile de garder 200
-GRAPHFRAMES_PACKAGE = "graphframes:graphframes:0.8.4-spark3.5-s_2.12"
+# La version doit correspondre à celle de graphframes-py (requirements.txt)
+GRAPHFRAMES_PACKAGE = "io.graphframes:graphframes-spark3_2.12:0.12.1"

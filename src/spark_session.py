@@ -1,7 +1,7 @@
 import os
 import sys
 
-# Évite l'erreur "Python worker failed to connect" sous Windows
+# Spark doit lancer ses workers avec l'interpréteur du venv
 os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
 os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
 
@@ -9,7 +9,6 @@ os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
 if sys.platform.startswith("win"):
     hadoop_home = os.environ.get("HADOOP_HOME", r"C:\hadoop")
     os.environ["HADOOP_HOME"] = hadoop_home
-    os.environ["hadoop.home.dir"] = hadoop_home
     hadoop_bin = os.path.join(hadoop_home, "bin")
     if hadoop_bin not in os.environ.get("PATH", ""):
         os.environ["PATH"] = hadoop_bin + os.pathsep + os.environ.get("PATH", "")
@@ -25,19 +24,25 @@ from src.config import (
 )
 
 
-def get_spark(app_name: str = SPARK_APP_NAME) -> SparkSession:
-    """Crée (ou récupère) la session Spark locale avec GraphFrames."""
+def get_spark(app_name: str = SPARK_APP_NAME, graphframes: bool = True) -> SparkSession:
+    """Crée (ou récupère) la session Spark locale.
+
+    graphframes=False évite de télécharger le JAR GraphFrames : utile pour
+    l'ingestion et le SQL, qui n'en ont pas besoin.
+    """
     CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
 
-    spark = (
+    builder = (
         SparkSession.builder
         .appName(app_name)
-        .master("local[*]")
-        .config("spark.jars.packages", GRAPHFRAMES_PACKAGE)
+        .master("local[4]")
         .config("spark.driver.memory", SPARK_DRIVER_MEMORY)
         .config("spark.sql.shuffle.partitions", str(SHUFFLE_PARTITIONS))
-        .getOrCreate()
     )
+    if graphframes:
+        builder = builder.config("spark.jars.packages", GRAPHFRAMES_PACKAGE)
+
+    spark = builder.getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     # Obligatoire pour connectedComponents de GraphFrames
     spark.sparkContext.setCheckpointDir(str(CHECKPOINT_DIR))
